@@ -1,0 +1,2 @@
+# ZeroExcusee
+tanpa alasan malas
