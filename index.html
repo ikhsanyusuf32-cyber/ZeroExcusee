@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyDiscipline – Kegiatan Harian & Jadwal Belajar</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- jsPDF for export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR / NAV ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">MyDiscipline</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="jadwal">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Jadwal Belajar</span>
+      </a>
+      <a href="#" class="nav-item" data-page="kewajiban">
+        <span class="nav-icon">✅</span>
+        <span class="nav-label">Kewajiban Harian</span>
+      </a>
+      <a href="#" class="nav-item" data-page="statistik">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Statistik</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <!-- Dark mode toggle -->
+      <button class="theme-toggle" id="themeToggle" title="Ganti tema">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== MOBILE TOP BAR ===== -->
+  <header class="topbar">
+    <button class="hamburger" id="hamburger" aria-label="Buka menu">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="topbar-title">MyDiscipline</span>
+    <button class="theme-toggle-mobile" id="themeToggleMobile" title="Ganti tema">
+      <span id="themeIconMobile">🌙</span>
+    </button>
+  </header>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ===== PAGE: DASHBOARD ===== -->
+    <section class="page active" id="page-dashboard">
+
+      <!-- Motivasi Harian -->
+      <div class="motivation-banner" id="motivationBanner">
+        <span class="motivation-icon">💡</span>
+        <p id="motivationText">Memuat motivasi...</p>
+      </div>
+
+      <!-- Header Info -->
+      <div class="dashboard-header">
+        <div class="date-block">
+          <div class="jam-digital" id="jamDigital">00:00:00</div>
+          <div class="tanggal-hari" id="tanggalHari">Senin, 1 Januari 2025</div>
+        </div>
+        <div class="countdown-block">
+          <div class="countdown-label">⏰ Countdown ke 03.00</div>
+          <div class="countdown-timer" id="countdownTimer">--:--:--</div>
+        </div>
+      </div>
+
+      <!-- Progress Cards -->
+      <div class="progress-grid">
+        <div class="progress-card card-belajar">
+          <div class="pc-icon">📖</div>
+          <div class="pc-info">
+            <div class="pc-label">Materi Belajar</div>
+            <div class="pc-value" id="progBelajar">0/2</div>
+          </div>
+          <div class="pc-ring">
+            <svg viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--ring-track)" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--accent-green)" stroke-width="3"
+                stroke-dasharray="100" stroke-dashoffset="100"
+                stroke-linecap="round" id="ringBelajar"
+                style="transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .6s ease"/>
+            </svg>
+            <span id="pctBelajar">0%</span>
+          </div>
+        </div>
+
+        <div class="progress-card card-wajib">
+          <div class="pc-icon">🕌</div>
+          <div class="pc-info">
+            <div class="pc-label">Kewajiban Harian</div>
+            <div class="pc-value" id="progWajib">0/12</div>
+          </div>
+          <div class="pc-ring">
+            <svg viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--ring-track)" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--accent-blue)" stroke-width="3"
+                stroke-dasharray="100" stroke-dashoffset="100"
+                stroke-linecap="round" id="ringWajib"
+                style="transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .6s ease"/>
+            </svg>
+            <span id="pctWajib">0%</span>
+          </div>
+        </div>
+
+        <div class="progress-card card-total">
+          <div class="pc-icon">🎯</div>
+          <div class="pc-info">
+            <div class="pc-label">Total Hari Ini</div>
+            <div class="pc-value" id="progTotal">0/14</div>
+          </div>
+          <div class="pc-ring">
+            <svg viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--ring-track)" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--accent-orange)" stroke-width="3"
+                stroke-dasharray="100" stroke-dashoffset="100"
+                stroke-linecap="round" id="ringTotal"
+                style="transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .6s ease"/>
+            </svg>
+            <span id="pctTotal">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jadwal Belajar Hari Ini -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2 class="section-title">📚 Jadwal Belajar Hari Ini</h2>
+          <span class="section-badge" id="hariLabel">Senin</span>
+        </div>
+
+        <!-- Rekomendasi Waktu -->
+        <div class="waktu-grid">
+          <div class="waktu-card">
+            <div class="waktu-label">Sesi 1</div>
+            <div class="waktu-time">04.30 – 05.15</div>
+            <div class="waktu-dur">45 menit</div>
+          </div>
+          <div class="waktu-separator">
+            <div class="istirahat-badge">☕ Istirahat 10 menit</div>
+          </div>
+          <div class="waktu-card">
+            <div class="waktu-label">Sesi 2</div>
+            <div class="waktu-time">05.25 – 06.10</div>
+            <div class="waktu-dur">45 menit</div>
+          </div>
+        </div>
+
+        <!-- Checklist materi belajar -->
+        <div class="checklist-list" id="belajarList">
+          <!-- Diisi JS -->
+        </div>
+      </div>
+
+      <!-- Kewajiban Harian Ringkas -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2 class="section-title">🕌 Kewajiban Harian</h2>
+          <a href="#" class="see-all" data-page="kewajiban">Lihat semua →</a>
+        </div>
+        <div class="checklist-list" id="wajibanDashList">
+          <!-- Diisi JS (preview 5 item) -->
+        </div>
+      </div>
+
+      <!-- Tombol Aksi -->
+      <div class="action-row">
+        <button class="btn btn-danger" id="btnReset">🔄 Reset Hari Ini</button>
+        <button class="btn btn-success" id="btnExportPDF">📄 Export PDF</button>
+        <button class="btn btn-outline" id="btnPrint">🖨️ Cetak</button>
+      </div>
+
+    </section>
+
+    <!-- ===== PAGE: JADWAL BELAJAR ===== -->
+    <section class="page" id="page-jadwal">
+      <div class="page-title-bar">
+        <h1 class="page-heading">📅 Jadwal Belajar Mingguan</h1>
+      </div>
+
+      <div class="weekly-grid" id="weeklyGrid">
+        <!-- Diisi JS -->
+      </div>
+
+      <div class="section-card mt-2">
+        <div class="section-header">
+          <h2 class="section-title">⏰ Rekomendasi Waktu Belajar</h2>
+        </div>
+        <div class="waktu-grid">
+          <div class="waktu-card">
+            <div class="waktu-label">Sesi 1</div>
+            <div class="waktu-time">04.30 – 05.15</div>
+            <div class="waktu-dur">45 menit belajar</div>
+          </div>
+          <div class="waktu-separator">
+            <div class="istirahat-badge">☕ Istirahat 10 menit<br/>05.15 – 05.25</div>
+          </div>
+          <div class="waktu-card">
+            <div class="waktu-label">Sesi 2</div>
+            <div class="waktu-time">05.25 – 06.10</div>
+            <div class="waktu-dur">45 menit belajar</div>
+          </div>
+        </div>
+        <div class="total-waktu">⏱ Total belajar: <strong>90 menit / hari</strong></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: KEWAJIBAN ===== -->
+    <section class="page" id="page-kewajiban">
+      <div class="page-title-bar">
+        <h1 class="page-heading">✅ Kewajiban Harian</h1>
+        <span class="section-badge" id="wajibanHariLabel">Senin</span>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <h2 class="section-title">Checklist Hari Ini</h2>
+          <span id="wajibanProgress" class="prog-text">0/12</span>
+        </div>
+        <div class="checklist-list" id="wajibanFullList">
+          <!-- Diisi JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: STATISTIK ===== -->
+    <section class="page" id="page-statistik">
+      <div class="page-title-bar">
+        <h1 class="page-heading">📊 Statistik</h1>
+      </div>
+
+      <div class="stat-cards-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-val" id="statToday">0%</div>
+          <div class="stat-lbl">Progress Hari Ini</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-val" id="statWeek">0%</div>
+          <div class="stat-lbl">Progress Minggu Ini</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-val" id="statTotal">0</div>
+          <div class="stat-lbl">Total Tugas Selesai</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-val" id="statStreak">0</div>
+          <div class="stat-lbl">Streak Harian</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <h2 class="section-title">📈 Grafik Progress Mingguan</h2>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== KONFIRMASI RESET MODAL ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-icon">⚠️</div>
+      <h3 class="modal-title">Reset Hari Ini?</h3>
+      <p class="modal-desc">Semua checklist hari ini akan dikosongkan. Tindakan ini tidak bisa dibatalkan.</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="modalCancel">Batal</button>
+        <button class="btn btn-danger" id="modalConfirm">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
